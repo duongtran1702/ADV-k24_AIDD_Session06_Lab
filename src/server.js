@@ -1,7 +1,7 @@
 // Máy chủ HTTP của todo-api: bảng route và cách gọi hàm xử lý.
 const http = require('node:http');
 const { sendError } = require('./utils/http');
-const { handleListTasks, handleGetTask, handleCreateTask, handleCompleteTask, getOverdueTasks } = require('./routes/tasks');
+const { handleListTasks, handleGetTask, handleCreateTask, handleCompleteTask, getOverdueTasks, patchDueDate } = require('./routes/tasks');
 const { handleListMembers } = require('./routes/members');
 const { handleWeeklyReport } = require('./routes/reports');
 
@@ -12,6 +12,7 @@ const routes = [
   ['GET', /^\/tasks\/overdue$/, getOverdueTasks],
   ['GET', /^\/tasks\/([^/]+)$/, handleGetTask],
   ['POST', /^\/tasks\/([^/]+)\/complete$/, handleCompleteTask],
+  ['PATCH', /^\/tasks\/([^/]+)\/due-date$/, patchDueDate],
   ['GET', /^\/members$/, handleListMembers],
   ['GET', /^\/reports\/weekly$/, handleWeeklyReport],
 ];
