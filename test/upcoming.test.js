@@ -1,9 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startApp } = require('./ho_tro');
+const { todayLocal } = require('../src/utils/date');
 
 // Ngày cách hôm nay n ngày, dạng YYYY-MM-DD.
-const inDays = n => new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+function inDays(n) {
+  const [y, m, d] = todayLocal().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  return dt.toISOString().slice(0, 10);
+}
 
 test('GET /tasks/upcoming: việc chưa xong đến hạn trong 7 ngày, gần hạn nhất trước', async () => {
   const app = await startApp({
@@ -17,7 +22,7 @@ test('GET /tasks/upcoming: việc chưa xong đến hạn trong 7 ngày, gần h
   try {
     const r = await app.call('GET', '/tasks/upcoming');
     assert.equal(r.status, 200);
-    assert.deepEqual(r.body.map(t => [t.id, t.daysLeft]), [[2, 2], [1, 5]]);
+    assert.deepEqual(r.body.map(t => [t.id, t.days_left]), [[2, 2], [1, 5]]);
   } finally {
     await app.close();
   }
